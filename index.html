@@ -2,239 +2,682 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14000b">
 <title>You Are ❤️</title>
 <style>
+  :root {
+    --pink: #ff4d88;
+    --pink-deep: #ff1a66;
+    --pink-soft: #ffb3cc;
+    --bg-1: #0f0f0f;
+    --bg-2: #1a0010;
+    --text: #fff;
+    --muted: rgba(255, 255, 255, 0.65);
+  }
+
   * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
 
   body {
     margin: 0;
-    background: linear-gradient(135deg, #0f0f0f, #1a0010);
+    background: radial-gradient(ellipse at top, #2a0018 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+    background-color: var(--bg-1);
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    font-family: 'Segoe UI', sans-serif;
-    color: white;
-    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   h1 {
-    margin: 10px;
-    font-size: 22px;
+    margin: 0;
+    font-size: 24px;
     letter-spacing: 1px;
-    text-shadow: 0 0 10px #ff4d88;
+    text-shadow: 0 0 12px var(--pink);
   }
+
+  .progress {
+    display: flex;
+    gap: 4px;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .progress span {
+    color: rgba(255, 77, 136, 0.22);
+    transition: color 0.3s, transform 0.3s, text-shadow 0.3s;
+  }
+
+  .progress span.filled {
+    color: var(--pink);
+    text-shadow: 0 0 8px var(--pink);
+    animation: pop 0.4s ease;
+  }
+
+  .board { position: relative; }
 
   canvas {
-    background: #000;
+    display: block;
+    background: #050003;
     border-radius: 16px;
-    box-shadow: 0 0 20px rgba(255,77,136,0.4);
+    box-shadow: 0 0 24px rgba(255, 77, 136, 0.4), inset 0 0 0 1px rgba(255, 77, 136, 0.15);
+    touch-action: none;
   }
 
+  .note {
+    min-height: 28px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--pink-soft);
+    text-shadow: 0 0 10px rgba(255, 77, 136, 0.7);
+    text-align: center;
+  }
+
+  .note.hint {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    text-shadow: none;
+  }
+
+  .note.show { animation: rise 0.5s ease; }
+
   .controls {
-    margin-top: 12px;
     display: grid;
-    grid-template-columns: repeat(3, 60px);
-    gap: 6px;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 8px;
+  }
+
+  .controls .up { grid-column: 2; grid-row: 1; }
+  .controls .left { grid-column: 1; grid-row: 2; }
+  .controls .down { grid-column: 2; grid-row: 2; }
+  .controls .right { grid-column: 3; grid-row: 2; }
+
+  /* Mouse + keyboard users don't need the on-screen pad */
+  @media (hover: hover) and (pointer: fine) {
+    .controls { display: none; }
   }
 
   button {
-    padding: 10px;
+    font: inherit;
+    padding: 10px 18px;
     font-size: 18px;
-    border-radius: 12px;
+    border-radius: 14px;
     border: none;
-    background: linear-gradient(135deg,#ff4d88,#ff1a66);
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
     color: white;
-    box-shadow: 0 4px 10px rgba(255,77,136,0.5);
-    transition: transform 0.1s;
+    box-shadow: 0 4px 12px rgba(255, 77, 136, 0.5);
+    transition: transform 0.1s, box-shadow 0.2s;
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
-  button:active {
-    transform: scale(0.9);
-  }
+  button:hover { box-shadow: 0 6px 18px rgba(255, 77, 136, 0.7); }
+  button:active, button.pressed { transform: scale(0.9); }
+  button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+  .controls button { padding: 0; font-size: 22px; }
 
   .overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.95);
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 0, 3, 0.94);
     display: none;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     text-align: center;
-    animation: fadeIn 1s ease;
+    padding: 24px;
+    z-index: 10;
+    animation: fadeIn 0.8s ease;
   }
 
+  .overlay.visible { display: flex; }
+
   .overlay h2 {
-    font-size: 28px;
-    margin-bottom: 10px;
-    text-shadow: 0 0 15px #ff4d88;
+    font-size: 30px;
+    margin: 0 0 10px;
+    text-shadow: 0 0 15px var(--pink);
   }
 
   .overlay p {
     font-size: 18px;
+    margin: 6px 0;
     opacity: 0.9;
+    max-width: 340px;
+    line-height: 1.45;
   }
 
-  .overlay button {
-    margin-top: 20px;
+  .overlay .small { font-size: 14px; color: var(--muted); }
+
+  .overlay button { margin-top: 22px; }
+
+  .collected {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 380px;
+    margin-top: 18px;
+  }
+
+  .collected span {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 77, 136, 0.15);
+    border: 1px solid rgba(255, 77, 136, 0.45);
+    color: var(--pink-soft);
+    font-size: 14px;
+    opacity: 0;
+    animation: rise 0.5s ease forwards;
+  }
+
+  .collected span.last {
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    color: white;
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 0 14px rgba(255, 77, 136, 0.7);
   }
 
   .heart {
-    position: absolute;
-    color: pink;
+    position: fixed;
+    bottom: 0;
+    pointer-events: none;
     font-size: 20px;
-    animation: floatUp 4s linear infinite;
+    z-index: 20;
+    animation: floatUp 4s linear forwards;
   }
 
   @keyframes floatUp {
-    0% { transform: translateY(100vh); opacity: 1; }
-    100% { transform: translateY(-10vh); opacity: 0; }
+    0% { transform: translateY(10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.6); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
+    .heart { display: none; }
   }
 </style>
 </head>
 <body>
 
 <h1>You Are 💖</h1>
-<canvas id="game" width="320" height="320"></canvas>
+<div class="progress" id="progress" aria-label="Hearts collected"></div>
 
-<div class="controls">
-  <div></div>
-  <button onclick="setDir(0,-1)">⬆️</button>
-  <div></div>
-  <button onclick="setDir(-1,0)">⬅️</button>
-  <button onclick="setDir(1,0)">➡️</button>
-  <div></div>
-  <div></div>
-  <button onclick="setDir(0,1)">⬇️</button>
-  <div></div>
+<div class="board">
+  <canvas id="game" aria-label="Snake game board"></canvas>
+</div>
+
+<p class="note hint" id="note">Collect 12 hearts 💌</p>
+
+<div class="controls" aria-label="Direction controls">
+  <button class="up" data-dir="up" aria-label="Up">⬆️</button>
+  <button class="left" data-dir="left" aria-label="Left">⬅️</button>
+  <button class="down" data-dir="down" aria-label="Down">⬇️</button>
+  <button class="right" data-dir="right" aria-label="Right">➡️</button>
+</div>
+
+<div class="overlay visible" id="startScreen">
+  <h2>A little game for you 💌</h2>
+  <p>Guide the snake to collect 12 hearts.<br>Each one is something I love about you.</p>
+  <p class="small" id="howTo">Use the arrow keys or WASD</p>
+  <button id="startBtn">Start 💖</button>
 </div>
 
 <div class="overlay" id="endScreen">
   <h2>Every part of you… 💖</h2>
   <p>You’re my favourite everything.</p>
-  <button onclick="restartGame()">Play again for me 💞</button>
+  <div class="collected" id="collected"></div>
+  <button id="restartBtn">Play again for me 💞</button>
 </div>
 
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const noteEl = document.getElementById("note");
+  const progressEl = document.getElementById("progress");
+  const startScreen = document.getElementById("startScreen");
+  const endScreen = document.getElementById("endScreen");
+  const collectedEl = document.getElementById("collected");
 
-const grid = 16;
-let snake, dx, dy, food, currentWord, eaten;
+  const COLS = 20;
+  const ROWS = 20;
+  const GOAL = 12;
+  const START_STEP_MS = 150;  // time between moves at the start
+  const FINAL_STEP_MS = 100;  // speeds up a little as she collects hearts
 
-const words = [
-  "Beautiful","Gorgeous","Stunning","Sweet","Kind",
-  "Soft","Warm","Loving","Caring","Smart",
-  "Funny","My peace","My safe place","My happiness",
-  "My favourite person","My everything","Perfect",
-  "Irreplaceable","Special","Angel","Queen",
-  "I adore you","I appreciate you","I love you"
-];
+  const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function init(){
-  // start exactly in center of canvas
-  const centerX = Math.floor(canvas.width / (2 * grid)) * grid;
-  const centerY = Math.floor(canvas.height / (2 * grid)) * grid;
-  snake = [{x: centerX, y: centerY}];
-  dx = grid;
-  dy = 0;
-  eaten = 0;
-  food = randomFood();
-  currentWord = randomWord();
-  document.getElementById("endScreen").style.display = "none";
-}
+  const words = [
+    "Beautiful", "Gorgeous", "Stunning", "Sweet", "Kind",
+    "Soft", "Warm", "Loving", "Caring", "Smart",
+    "Funny", "My peace", "My safe place", "My happiness",
+    "My favourite person", "My everything", "Perfect",
+    "Irreplaceable", "Special", "Angel", "Queen",
+    "I adore you", "I appreciate you"
+  ];
+  const FINAL_WORD = "I love you";
 
-function randomFood() {
-  return {
-    x: Math.floor(Math.random() * 20) * grid,
-    y: Math.floor(Math.random() * 20) * grid
+  const DIRS = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
   };
-}
 
-function randomWord() {
-  return words[Math.floor(Math.random() * words.length)];
-}
+  let cell = 16;
+  let size = 320;
+  let state = "start"; // "start" | "playing" | "won"
+  let snake, dir, dirQueue, food, deck, collected, particles;
+  let lastTime = 0;
+  let acc = 0;
 
-function setDir(x,y){
-  if (x !== 0 && dx === 0) { dx = x*grid; dy = 0; }
-  if (y !== 0 && dy === 0) { dx = 0; dy = y*grid; }
-}
+  // ---------- setup ----------
 
-function loop() {
-  requestAnimationFrame(loop);
-
-  if (++count < 7) return;
-  count = 0;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  let head = {x: snake[0].x + dx, y: snake[0].y + dy};
-
-  if (head.x < 0) head.x = canvas.width - grid;
-  if (head.x >= canvas.width) head.x = 0;
-  if (head.y < 0) head.y = canvas.height - grid;
-  if (head.y >= canvas.height) head.y = 0;
-
-  snake.unshift(head);
-
-  if (head.x === food.x && head.y === food.y) {
-    eaten++;
-    spawnHeart();
-
-    if (eaten >= 12) {
-      document.getElementById("endScreen").style.display = "flex";
-      return;
-    }
-
-    currentWord = randomWord();
-    food = randomFood();
-  } else {
-    snake.pop();
+  for (let i = 0; i < GOAL; i++) {
+    const s = document.createElement("span");
+    s.textContent = "♥";
+    progressEl.appendChild(s);
   }
 
-  ctx.fillStyle = "#ff4d88";
-  ctx.shadowColor = "#ff4d88";
-  ctx.shadowBlur = 10;
-  ctx.fillRect(food.x, food.y, grid-2, grid-2);
+  function resize() {
+    const touch = isTouch();
+    document.getElementById("howTo").textContent = touch
+      ? "Swipe on the board or use the arrows"
+      : "Use the arrow keys or WASD";
+    const reserved = touch ? 340 : 190;
+    const avail = Math.min(window.innerWidth - 32, window.innerHeight - reserved, 440);
+    cell = Math.max(12, Math.floor(avail / COLS));
+    size = cell * COLS;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = size + "px";
+    canvas.style.height = cell * ROWS + "px";
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(cell * ROWS * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (snake) draw(performance.now());
+  }
 
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "white";
-  ctx.font = "10px Arial";
-  ctx.fillText(currentWord, food.x, food.y - 3);
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
 
-  ctx.fillStyle = "#ff4d88";
-  ctx.shadowBlur = 15;
-  snake.forEach(part => ctx.fillRect(part.x, part.y, grid-2, grid-2));
-  ctx.shadowBlur = 0;
-}
+  function init() {
+    const cx = Math.floor(COLS / 2);
+    const cy = Math.floor(ROWS / 2);
+    snake = [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }];
+    dir = DIRS.right;
+    dirQueue = [];
+    collected = [];
+    particles = [];
+    // 11 different words, never repeating, and the last heart always says it
+    deck = shuffle(words).slice(0, GOAL - 1);
+    deck.push(FINAL_WORD);
+    food = spawnFood();
+    acc = 0;
+    updateProgress();
+    setNote("Collect 12 hearts 💌", true);
+  }
 
-function spawnHeart(){
-  const heart = document.createElement("div");
-  heart.className = "heart";
-  heart.innerText = "💖";
-  heart.style.left = Math.random()*100 + "vw";
-  document.body.appendChild(heart);
-  setTimeout(()=> heart.remove(), 4000);
-}
+  function spawnFood() {
+    const free = [];
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!snake.some(p => p.x === x && p.y === y)) free.push({ x, y });
+      }
+    }
+    const spot = free[Math.floor(Math.random() * free.length)];
+    return { x: spot.x, y: spot.y, word: deck[collected.length], born: performance.now() };
+  }
 
-function restartGame(){
+  // ---------- input ----------
+
+  function queueDir(name) {
+    if (state !== "playing") return;
+    const d = DIRS[name];
+    const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+    // ignore same direction and direct reversals
+    if (d.x === last.x && d.y === last.y) return;
+    if (d.x === -last.x && d.y === -last.y) return;
+    if (dirQueue.length < 3) dirQueue.push(d);
+  }
+
+  const KEYS = {
+    ArrowUp: "up", KeyW: "up",
+    ArrowDown: "down", KeyS: "down",
+    ArrowLeft: "left", KeyA: "left",
+    ArrowRight: "right", KeyD: "right"
+  };
+
+  document.addEventListener("keydown", e => {
+    if (KEYS[e.code]) {
+      e.preventDefault();
+      queueDir(KEYS[e.code]);
+    } else if ((e.code === "Enter" || e.code === "Space") && state !== "playing") {
+      e.preventDefault();
+      start();
+    }
+  });
+
+  document.querySelectorAll(".controls button").forEach(btn => {
+    btn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      queueDir(btn.dataset.dir);
+      btn.classList.add("pressed");
+    });
+    const release = () => btn.classList.remove("pressed");
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("pointercancel", release);
+  });
+
+  // swipe anywhere on the page (except buttons)
+  let touchStart = null;
+  document.addEventListener("touchstart", e => {
+    if (e.target.closest("button")) return;
+    const t = e.touches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+
+  document.addEventListener("touchmove", e => {
+    if (state === "playing") e.preventDefault(); // stop page bounce while playing
+    if (!touchStart) return;
+    const t = e.touches[0];
+    const ddx = t.clientX - touchStart.x;
+    const ddy = t.clientY - touchStart.y;
+    if (Math.max(Math.abs(ddx), Math.abs(ddy)) < 24) return;
+    if (Math.abs(ddx) > Math.abs(ddy)) queueDir(ddx > 0 ? "right" : "left");
+    else queueDir(ddy > 0 ? "down" : "up");
+    touchStart = { x: t.clientX, y: t.clientY }; // allow chained swipes
+  }, { passive: false });
+
+  document.addEventListener("touchend", () => { touchStart = null; });
+
+  document.getElementById("startBtn").addEventListener("click", start);
+  document.getElementById("restartBtn").addEventListener("click", start);
+
+  // ---------- game flow ----------
+
+  function start() {
+    init();
+    state = "playing";
+    startScreen.classList.remove("visible");
+    endScreen.classList.remove("visible");
+    lastTime = performance.now();
+  }
+
+  function win() {
+    state = "won";
+    collectedEl.innerHTML = "";
+    collected.forEach((w, i) => {
+      const chip = document.createElement("span");
+      chip.textContent = w;
+      chip.style.animationDelay = (0.3 + i * 0.12) + "s";
+      if (i === collected.length - 1) chip.classList.add("last");
+      collectedEl.appendChild(chip);
+    });
+    setTimeout(() => {
+      endScreen.classList.add("visible");
+      for (let i = 0; i < 24; i++) setTimeout(spawnHeart, i * 120);
+    }, 600);
+  }
+
+  function stepMs() {
+    const t = collected.length / GOAL;
+    return START_STEP_MS - (START_STEP_MS - FINAL_STEP_MS) * t;
+  }
+
+  function tick(now) {
+    if (dirQueue.length) dir = dirQueue.shift();
+
+    const head = {
+      x: (snake[0].x + dir.x + COLS) % COLS,
+      y: (snake[0].y + dir.y + ROWS) % ROWS
+    };
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      collected.push(food.word);
+      burst(food.x, food.y, now);
+      spawnHeart();
+      updateProgress();
+      setNote(food.word);
+      if (navigator.vibrate) navigator.vibrate(30);
+
+      if (collected.length >= GOAL) {
+        win();
+        return;
+      }
+      food = spawnFood();
+    } else {
+      snake.pop();
+    }
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const delta = Math.min(now - lastTime, 250); // don't jump after a hidden tab
+    lastTime = now;
+
+    if (state === "playing") {
+      acc += delta;
+      const step = stepMs();
+      while (acc >= step && state === "playing") {
+        acc -= step;
+        tick(now);
+      }
+    }
+    draw(now);
+  }
+
+  // ---------- ui helpers ----------
+
+  function updateProgress() {
+    [...progressEl.children].forEach((s, i) => {
+      s.classList.toggle("filled", i < collected.length);
+    });
+    progressEl.setAttribute("aria-label", `${collected.length} of ${GOAL} hearts collected`);
+  }
+
+  function setNote(text, hint = false) {
+    noteEl.textContent = text;
+    noteEl.classList.toggle("hint", hint);
+    noteEl.classList.remove("show");
+    void noteEl.offsetWidth; // restart animation
+    if (!hint) noteEl.classList.add("show");
+  }
+
+  function spawnHeart() {
+    if (reduceMotion) return;
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = ["💖", "💕", "💗", "💞", "❤️"][Math.floor(Math.random() * 5)];
+    heart.style.left = Math.random() * 95 + "vw";
+    heart.style.fontSize = 16 + Math.random() * 18 + "px";
+    heart.style.animationDuration = 3 + Math.random() * 2 + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5200);
+  }
+
+  function burst(gx, gy, now) {
+    const count = reduceMotion ? 0 : 14;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 0.04 + Math.random() * 0.05;
+      particles.push({
+        x: gx + 0.5, y: gy + 0.5,
+        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        born: now, life: 600 + Math.random() * 300,
+        size: 0.25 + Math.random() * 0.2
+      });
+    }
+  }
+
+  // ---------- drawing ----------
+
+  function heartPath(cx, cy, s) {
+    // s = overall width in px
+    const w = s / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + w * 0.9);
+    ctx.bezierCurveTo(cx - w * 1.2, cy + w * 0.1, cx - w * 0.9, cy - w * 0.9, cx, cy - w * 0.35);
+    ctx.bezierCurveTo(cx + w * 0.9, cy - w * 0.9, cx + w * 1.2, cy + w * 0.1, cx, cy + w * 0.9);
+    ctx.closePath();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function draw(now) {
+    const h = cell * ROWS;
+    ctx.clearRect(0, 0, size, h);
+
+    // soft dotted grid
+    ctx.fillStyle = "rgba(255, 77, 136, 0.08)";
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        ctx.fillRect(x * cell + cell / 2 - 1, y * cell + cell / 2 - 1, 2, 2);
+      }
+    }
+
+    if (!snake) return;
+
+    // food: a pulsing heart
+    const age = now - food.born;
+    const appear = Math.min(1, age / 250);
+    const pulse = 1 + Math.sin(now / 220) * 0.08;
+    const fx = food.x * cell + cell / 2;
+    const fy = food.y * cell + cell / 2;
+    ctx.save();
+    ctx.shadowColor = "#ff4d88";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff4d88";
+    heartPath(fx, fy, cell * 1.05 * pulse * appear);
+    ctx.fill();
+    ctx.restore();
+
+    // snake: gradient from bright head to softer tail
+    const len = snake.length;
+    snake.forEach((p, i) => {
+      const t = len > 1 ? i / (len - 1) : 0;
+      const light = 62 - t * 18;
+      ctx.fillStyle = `hsl(340, 100%, ${light}%)`;
+      ctx.shadowColor = "#ff4d88";
+      ctx.shadowBlur = i === 0 ? 16 : 8;
+      const inset = i === 0 ? 1 : 1.5 + t * 1.5;
+      roundRect(p.x * cell + inset, p.y * cell + inset, cell - inset * 2, cell - inset * 2, cell * 0.3);
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+
+    // eyes on the head, looking where it's going
+    const head = snake[0];
+    const hx = head.x * cell + cell / 2;
+    const hy = head.y * cell + cell / 2;
+    const off = cell * 0.18;
+    const fwd = cell * 0.12;
+    const eyes = [
+      { x: hx + dir.x * fwd - dir.y * off, y: hy + dir.y * fwd + dir.x * off },
+      { x: hx + dir.x * fwd + dir.y * off, y: hy + dir.y * fwd - dir.x * off }
+    ];
+    eyes.forEach(e => {
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, cell * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1a0010";
+      ctx.beginPath();
+      ctx.arc(e.x + dir.x * cell * 0.04, e.y + dir.y * cell * 0.04, cell * 0.065, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // little heart burst particles
+    particles = particles.filter(pt => now - pt.born < pt.life);
+    particles.forEach(pt => {
+      const k = (now - pt.born) / pt.life;
+      const elapsed = (now - pt.born) / 16;
+      const px = (pt.x + pt.vx * elapsed) * cell;
+      const py = (pt.y + pt.vy * elapsed - k * 0.6) * cell;
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = "#ffb3cc";
+      heartPath(px, py, pt.size * cell * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // word label above the heart, kept inside the board
+    if (state === "playing") {
+      const fontPx = Math.max(10, Math.round(cell * 0.7));
+      ctx.font = `600 ${fontPx}px 'Segoe UI', system-ui, sans-serif`;
+      const label = food.word;
+      const tw = ctx.measureText(label).width;
+      const padX = 6;
+      const boxW = tw + padX * 2;
+      const boxH = fontPx + 6;
+      let bx = fx - boxW / 2;
+      bx = Math.max(3, Math.min(size - boxW - 3, bx));
+      let by = food.y * cell - boxH - 3;
+      if (by < 3) by = (food.y + 1) * cell + 3; // flip below when at the top edge
+      ctx.globalAlpha = appear * 0.9;
+      ctx.fillStyle = "rgba(26, 0, 16, 0.85)";
+      roundRect(bx, by, boxW, boxH, boxH / 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 77, 136, 0.5)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "white";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + padX, by + boxH / 2 + 0.5);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
   init();
-}
-
-let count = 0;
-init();
-loop();
+  requestAnimationFrame(t => { lastTime = t; loop(t); });
+})();
 </script>
 </body>
 </html>
