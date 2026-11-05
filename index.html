@@ -3,17 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#14000b">
+<meta name="theme-color" content="#f7dce4">
 <title>You Are ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --pink: #ff4d88;
-    --pink-deep: #ff1a66;
-    --pink-soft: #ffb3cc;
-    --bg-1: #0f0f0f;
-    --bg-2: #1a0010;
-    --text: #fff;
-    --muted: rgba(255, 255, 255, 0.65);
+    --rose: #f7dce4;        /* page */
+    --board: #fff4f7;       /* board + light surfaces */
+    --berry: #8e1b45;       /* ink, ribbon, buttons */
+    --berry-dark: #5e0f2c;  /* hard shadows */
+    --stamp: #c8264f;       /* the printed words on the candies */
+    --shadow: rgba(94, 15, 44, 0.22);
+
+    --display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    --hand: 'Gaegu', 'Comic Sans MS', cursive;
   }
 
   * { box-sizing: border-box; }
@@ -22,83 +27,205 @@
 
   body {
     margin: 0;
-    background: radial-gradient(ellipse at top, #2a0018 0%, var(--bg-2) 45%, var(--bg-1) 100%);
-    background-color: var(--bg-1);
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    padding: 16px;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    color: var(--text);
+    background: var(--rose);
+    color: var(--berry);
+    font-family: var(--hand);
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  h1 {
-    margin: 0;
-    font-size: 24px;
-    letter-spacing: 1px;
-    text-shadow: 0 0 12px var(--pink);
+  /* ---------- layout ---------- */
+
+  .game {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
   }
+
+  .side { display: contents; }
+  .title { order: 1; }
+  .progress { order: 2; }
+  .board { order: 3; }
+  .reveal { order: 4; }
+  .controls { order: 5; }
+
+  body.wide .game { flex-direction: row; gap: 56px; }
+  body.wide .board { order: 1; }
+  body.wide .side {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 260px;
+  }
+  body.wide .controls { order: 3; }
+
+  .title {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  body.wide .title { font-size: 56px; }
+
+  /* ---------- progress: 12 little candies ---------- */
 
   .progress {
     display: flex;
     gap: 4px;
-    font-size: 16px;
-    line-height: 1;
   }
 
-  .progress span {
-    color: rgba(255, 77, 136, 0.22);
-    transition: color 0.3s, transform 0.3s, text-shadow 0.3s;
+  .progress svg {
+    width: 18px;
+    height: 17px;
+    overflow: visible;
   }
 
-  .progress span.filled {
-    color: var(--pink);
-    text-shadow: 0 0 8px var(--pink);
-    animation: pop 0.4s ease;
+  .progress path {
+    fill: transparent;
+    stroke: var(--berry);
+    stroke-width: 7;
+    opacity: 0.3;
+    transition: fill 0.2s, opacity 0.2s;
   }
 
-  .board { position: relative; }
+  .progress .got path {
+    fill: var(--c);
+    stroke: var(--shadow);
+    opacity: 1;
+  }
 
-  canvas {
+  .progress .got { animation: bump 0.35s ease; }
+
+  /* ---------- board ---------- */
+
+  .board canvas {
     display: block;
-    background: #050003;
-    border-radius: 16px;
-    box-shadow: 0 0 24px rgba(255, 77, 136, 0.4), inset 0 0 0 1px rgba(255, 77, 136, 0.15);
+    background: var(--board);
+    border: 3px solid var(--berry);
+    border-radius: 20px;
+    box-shadow: 0 6px 0 var(--berry-dark);
     touch-action: none;
   }
 
-  .note {
-    min-height: 28px;
-    margin: 0;
+  /* ---------- the big candy that shows what she caught ---------- */
+
+  .reveal {
+    --w: 132px;
+    height: calc(var(--w) * 0.92 + 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body.wide .reveal { --w: 210px; }
+
+  .reveal .empty {
     font-size: 20px;
-    font-weight: 600;
-    color: var(--pink-soft);
-    text-shadow: 0 0 10px rgba(255, 77, 136, 0.7);
+    opacity: 0.7;
     text-align: center;
+    max-width: 200px;
+    line-height: 1.1;
   }
 
-  .note.hint {
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--muted);
-    text-shadow: none;
+  .candy {
+    --c: #f9b8c9;
+    --ink: var(--stamp);
+    --tilt: 0deg;
+    --fs: 0.15;
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 100 / 92;
+    transform: rotate(var(--tilt));
+    flex: none;
   }
 
-  .note.show { animation: rise 0.5s ease; }
+  .candy svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 4px 0 var(--shadow));
+  }
+
+  .candy path {
+    fill: var(--c);
+    stroke: rgba(94, 15, 44, 0.16);
+    stroke-width: 2.5;
+  }
+
+  .candy span {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 16%;
+    bottom: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--display);
+    font-size: calc(var(--w) * var(--fs));
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: var(--ink);
+    /* a slightly off-register print, like the real sweets */
+    text-shadow: 0.06em 0.04em 0 rgba(200, 38, 79, 0.28);
+    transform: rotate(-3deg);
+  }
+
+  .candy i {
+    display: block;
+    width: 100%;
+    font-style: normal;
+  }
+
+  .candy.final {
+    --c: #e2466f;
+    --ink: #fff4f7;
+  }
+
+  .candy.final span { text-shadow: 0.06em 0.04em 0 rgba(94, 15, 44, 0.35); }
+
+  .candy.pop { animation: candyIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+  /* ---------- buttons ---------- */
+
+  .btn {
+    font-family: var(--display);
+    font-size: 20px;
+    padding: 12px 28px 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--berry);
+    color: var(--board);
+    box-shadow: 0 5px 0 var(--berry-dark);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--berry-dark); }
+
+  button:focus-visible { outline: 3px solid var(--berry); outline-offset: 4px; }
 
   .controls {
     display: grid;
     grid-template-columns: repeat(3, 64px);
-    grid-template-rows: repeat(2, 56px);
-    gap: 8px;
+    grid-template-rows: repeat(2, 54px);
+    gap: 10px;
   }
 
   .controls .up { grid-column: 2; grid-row: 1; }
@@ -106,176 +233,177 @@
   .controls .down { grid-column: 2; grid-row: 2; }
   .controls .right { grid-column: 3; grid-row: 2; }
 
+  .controls button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--board);
+    border: 3px solid var(--berry);
+    border-radius: 16px;
+    box-shadow: 0 4px 0 var(--berry);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+
+  .controls button.pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--berry); }
+
+  .controls svg { width: 22px; height: 22px; }
+
+  .controls path {
+    fill: none;
+    stroke: var(--berry);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* Mouse + keyboard users don't need the on-screen pad */
   @media (hover: hover) and (pointer: fine) {
     .controls { display: none; }
   }
 
-  button {
-    font: inherit;
-    padding: 10px 18px;
-    font-size: 18px;
-    border-radius: 14px;
-    border: none;
-    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
-    color: white;
-    box-shadow: 0 4px 12px rgba(255, 77, 136, 0.5);
-    transition: transform 0.1s, box-shadow 0.2s;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
+  /* ---------- start + end screens ---------- */
 
-  button:hover { box-shadow: 0 6px 18px rgba(255, 77, 136, 0.7); }
-  button:active, button.pressed { transform: scale(0.9); }
-  button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-
-  .controls button { padding: 0; font-size: 22px; }
-
-  .overlay {
+  .screen {
     position: fixed;
     inset: 0;
-    background: rgba(5, 0, 3, 0.94);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    text-align: center;
-    padding: 24px;
     z-index: 10;
-    animation: fadeIn 0.8s ease;
-  }
-
-  .overlay.visible { display: flex; }
-
-  .overlay h2 {
-    font-size: 30px;
-    margin: 0 0 10px;
-    text-shadow: 0 0 15px var(--pink);
-  }
-
-  .overlay p {
-    font-size: 18px;
-    margin: 6px 0;
-    opacity: 0.9;
-    max-width: 340px;
-    line-height: 1.45;
-  }
-
-  .overlay .small { font-size: 14px; color: var(--muted); }
-
-  .overlay button { margin-top: 22px; }
-
-  .collected {
-    display: flex;
-    flex-wrap: wrap;
+    display: none;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 8px;
-    max-width: 380px;
-    margin-top: 18px;
+    gap: 14px;
+    padding: 24px 16px;
+    text-align: center;
+    background: var(--rose);
+    overflow-y: auto;
   }
 
-  .collected span {
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(255, 77, 136, 0.15);
-    border: 1px solid rgba(255, 77, 136, 0.45);
-    color: var(--pink-soft);
-    font-size: 14px;
-    opacity: 0;
-    animation: rise 0.5s ease forwards;
+  .screen.visible { display: flex; animation: fade 0.4s ease; }
+
+  #startCandy .candy { --w: 150px; margin-bottom: 8px; }
+
+  .screen h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 64px;
+    line-height: 0.9;
   }
 
-  .collected span.last {
-    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
-    color: white;
-    border-color: transparent;
-    font-weight: 600;
-    box-shadow: 0 0 14px rgba(255, 77, 136, 0.7);
+  .screen h2.hand {
+    font-family: var(--hand);
+    font-weight: 700;
+    font-size: 40px;
   }
 
-  .heart {
-    position: fixed;
-    bottom: 0;
-    pointer-events: none;
-    font-size: 20px;
-    z-index: 20;
-    animation: floatUp 4s linear forwards;
+  .screen p {
+    margin: 0;
+    max-width: 320px;
+    font-size: 23px;
+    line-height: 1.1;
   }
 
-  @keyframes floatUp {
-    0% { transform: translateY(10vh) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
+  .screen .hint { font-size: 18px; opacity: 0.7; }
+
+  .screen .btn { margin-top: 10px; }
+
+  .box {
+    --w: min(102px, calc((100vw - 56px) / 3));
+    display: grid;
+    grid-template-columns: repeat(3, var(--w));
+    gap: 8px 12px;
+    justify-content: center;
+    margin: 6px 0;
   }
 
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  @keyframes pop {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.6); }
-    100% { transform: scale(1); }
+  @media (min-width: 560px) {
+    .box { --w: 104px; grid-template-columns: repeat(4, var(--w)); }
   }
 
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+  @media (max-height: 700px) and (min-width: 560px) {
+    .box { --w: 88px; grid-template-columns: repeat(6, var(--w)); }
   }
+
+  /* ---------- motion ---------- */
+
+  @keyframes candyIn {
+    from { transform: rotate(var(--tilt)) scale(0.3); opacity: 0; }
+    to { transform: rotate(var(--tilt)) scale(1); opacity: 1; }
+  }
+
+  @keyframes bump {
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes fade { from { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
-    .heart { display: none; }
   }
 </style>
 </head>
 <body>
 
-<h1>You Are 💖</h1>
-<div class="progress" id="progress" aria-label="Hearts collected"></div>
+<main class="game">
+  <div class="board"><canvas id="game" aria-label="Game board"></canvas></div>
 
-<div class="board">
-  <canvas id="game" aria-label="Snake game board"></canvas>
+  <section class="side">
+    <h1 class="title">You are</h1>
+    <div class="progress" id="progress" role="img" aria-label="0 of 12 hearts caught"></div>
+    <div class="reveal" id="reveal" aria-live="polite"></div>
+  </section>
+
+  <div class="controls" aria-label="Steering">
+    <button class="up" data-dir="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button class="left" data-dir="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="down" data-dir="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button class="right" data-dir="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<div class="screen visible" id="startScreen">
+  <div id="startCandy"></div>
+  <h2>You are</h2>
+  <p>Catch the 12 candy hearts. Each one has something I love about you written on it.</p>
+  <p class="hint" id="howTo">Steer with the arrow keys or WASD</p>
+  <button class="btn" id="startBtn">Start</button>
 </div>
 
-<p class="note hint" id="note">Collect 12 hearts 💌</p>
-
-<div class="controls" aria-label="Direction controls">
-  <button class="up" data-dir="up" aria-label="Up">⬆️</button>
-  <button class="left" data-dir="left" aria-label="Left">⬅️</button>
-  <button class="down" data-dir="down" aria-label="Down">⬇️</button>
-  <button class="right" data-dir="right" aria-label="Right">➡️</button>
-</div>
-
-<div class="overlay visible" id="startScreen">
-  <h2>A little game for you 💌</h2>
-  <p>Guide the snake to collect 12 hearts.<br>Each one is something I love about you.</p>
-  <p class="small" id="howTo">Use the arrow keys or WASD</p>
-  <button id="startBtn">Start 💖</button>
-</div>
-
-<div class="overlay" id="endScreen">
-  <h2>Every part of you… 💖</h2>
-  <p>You’re my favourite everything.</p>
-  <div class="collected" id="collected"></div>
-  <button id="restartBtn">Play again for me 💞</button>
+<div class="screen" id="endScreen">
+  <h2 class="hand">Every part of you…</h2>
+  <div class="box" id="box"></div>
+  <p>You're my favourite everything.</p>
+  <button class="btn" id="restartBtn">Play again for me</button>
 </div>
 
 <script>
 (() => {
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
-  const noteEl = document.getElementById("note");
   const progressEl = document.getElementById("progress");
+  const revealEl = document.getElementById("reveal");
   const startScreen = document.getElementById("startScreen");
   const endScreen = document.getElementById("endScreen");
-  const collectedEl = document.getElementById("collected");
+  const boxEl = document.getElementById("box");
 
-  const COLS = 20;
-  const ROWS = 20;
+  const COLS = 15;
+  const ROWS = 15;
   const GOAL = 12;
-  const START_STEP_MS = 150;  // time between moves at the start
-  const FINAL_STEP_MS = 100;  // speeds up a little as she collects hearts
+  const START_STEP_MS = 190;
+  const FINAL_STEP_MS = 130;
 
-  const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const BOARD = "#fff4f7";
+  const BERRY = "#8e1b45";
+  const SHADOW = "rgba(94, 15, 44, 0.22)";
+  const CANDY = ["#f9b8c9", "#b5e5cc", "#f7e6a0", "#d5caf4", "#fbcdaa"];
+  const FINAL_CANDY = "#e2466f";
+
+  // one heart shape, used for the canvas and the DOM candies (viewBox 0 0 100 92)
+  const HEART_D = "M50 89C22 69 3 51 3 30 3 15 14 4 29 4c9 0 17 5 21 13 4-8 12-13 21-13 15 0 26 11 26 26 0 21-19 39-47 59z";
+  const heartPath = new Path2D(HEART_D);
 
   const words = [
     "Beautiful", "Gorgeous", "Stunning", "Sweet", "Kind",
@@ -294,38 +422,79 @@
     right: { x: 1, y: 0 }
   };
 
-  let cell = 16;
-  let size = 320;
+  const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let cell = 22;
   let state = "start"; // "start" | "playing" | "won"
-  let snake, dir, dirQueue, food, deck, collected, particles;
+  let snake, from, dir, dirQueue, food, deck, caught, rings;
   let lastTime = 0;
   let acc = 0;
 
-  // ---------- setup ----------
+  // ---------- candies (DOM) ----------
+
+  function candyEl(word, color, final = false) {
+    const el = document.createElement("div");
+    el.className = "candy" + (final ? " final" : "");
+    el.style.setProperty("--c", color);
+    el.style.setProperty("--tilt", (Math.random() * 12 - 6).toFixed(1) + "deg");
+    el.innerHTML = `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${HEART_D}"/></svg><span><i></i></span>`;
+    el.querySelector("i").textContent = word;
+    return el;
+  }
+
+  // shrink the print until every word fits on the heart (needs the candy on screen)
+  function fit(el) {
+    const box = el.querySelector("span");
+    const text = el.querySelector("i");
+    let fs = 0.2;
+    el.style.setProperty("--fs", fs);
+    while (fs > 0.06 && (text.scrollWidth > text.clientWidth + 0.5 || text.offsetHeight > box.clientHeight + 0.5)) {
+      fs -= 0.004;
+      el.style.setProperty("--fs", fs.toFixed(3));
+    }
+  }
+
+  const fitAll = () => document.querySelectorAll(".candy").forEach(fit);
+
+  document.getElementById("startCandy").appendChild(candyEl("For you", CANDY[1]));
+  fitAll();
+  if (document.fonts) document.fonts.ready.then(fitAll);
 
   for (let i = 0; i < GOAL; i++) {
-    const s = document.createElement("span");
-    s.textContent = "♥";
-    progressEl.appendChild(s);
+    progressEl.insertAdjacentHTML("beforeend",
+      `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${HEART_D}"/></svg>`);
   }
+
+  // ---------- sizing ----------
 
   function resize() {
     const touch = isTouch();
     document.getElementById("howTo").textContent = touch
-      ? "Swipe on the board or use the arrows"
-      : "Use the arrow keys or WASD";
-    const reserved = touch ? 340 : 190;
-    const avail = Math.min(window.innerWidth - 32, window.innerHeight - reserved, 440);
-    cell = Math.max(12, Math.floor(avail / COLS));
-    size = cell * COLS;
+      ? "Swipe on the board to steer"
+      : "Steer with the arrow keys or WASD";
+
+    const wide = window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.15;
+    document.body.classList.toggle("wide", wide);
+
+    let avail = wide
+      ? Math.min(window.innerHeight - 56, window.innerWidth - 380 - (touch ? 240 : 0))
+      : Math.min(window.innerWidth - 32, window.innerHeight - (touch ? 420 : 290));
+    avail = Math.min(avail, 600) - 6; // 6 = border
+
+    cell = Math.max(14, Math.floor(avail / COLS));
+    const w = cell * COLS;
+    const h = cell * ROWS;
     const dpr = window.devicePixelRatio || 1;
-    canvas.style.width = size + "px";
-    canvas.style.height = cell * ROWS + "px";
-    canvas.width = Math.round(size * dpr);
-    canvas.height = Math.round(cell * ROWS * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (snake) draw(performance.now());
+    fitAll();
   }
+
+  // ---------- setup ----------
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -337,31 +506,59 @@
   }
 
   function init() {
-    const cx = Math.floor(COLS / 2);
     const cy = Math.floor(ROWS / 2);
-    snake = [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }];
+    snake = [{ x: 4, y: cy }, { x: 3, y: cy }, { x: 2, y: cy }];
+    from = snake.map(p => ({ ...p }));
     dir = DIRS.right;
     dirQueue = [];
-    collected = [];
-    particles = [];
+    caught = [];
+    rings = [];
     // 11 different words, never repeating, and the last heart always says it
     deck = shuffle(words).slice(0, GOAL - 1);
     deck.push(FINAL_WORD);
+    food = null;
     food = spawnFood();
     acc = 0;
     updateProgress();
-    setNote("Collect 12 hearts 💌", true);
+    revealEl.innerHTML = '<p class="empty">Catch a heart to see what it says</p>';
+  }
+
+  // wrap-aware distance on the board
+  function gap(a, b) {
+    const dx = Math.abs(a.x - b.x);
+    const dy = Math.abs(a.y - b.y);
+    return Math.min(dx, COLS - dx) + Math.min(dy, ROWS - dy);
   }
 
   function spawnFood() {
+    const head = snake[0];
     const free = [];
+    const good = [];
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
-        if (!snake.some(p => p.x === x && p.y === y)) free.push({ x, y });
+        const spot = { x, y };
+        if (snake.some(p => p.x === x && p.y === y)) continue;
+        free.push(spot);
+        // keep hearts off the very edge, not right under her nose,
+        // and not in the same corner as the last one
+        const inner = x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1;
+        const notTooClose = gap(spot, head) >= 5;
+        const moved = !food || gap(spot, food) >= 5;
+        if (inner && notTooClose && moved) good.push(spot);
       }
     }
-    const spot = free[Math.floor(Math.random() * free.length)];
-    return { x: spot.x, y: spot.y, word: deck[collected.length], born: performance.now() };
+    const pool = good.length ? good : free;
+    const spot = pool[Math.floor(Math.random() * pool.length)];
+    const n = caught.length;
+    const final = n === GOAL - 1;
+    return {
+      x: spot.x,
+      y: spot.y,
+      word: deck[n],
+      color: final ? FINAL_CANDY : CANDY[n % CANDY.length],
+      final,
+      born: performance.now()
+    };
   }
 
   // ---------- input ----------
@@ -370,7 +567,6 @@
     if (state !== "playing") return;
     const d = DIRS[name];
     const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
-    // ignore same direction and direct reversals
     if (d.x === last.x && d.y === last.y) return;
     if (d.x === -last.x && d.y === -last.y) return;
     if (dirQueue.length < 3) dirQueue.push(d);
@@ -387,7 +583,7 @@
     if (KEYS[e.code]) {
       e.preventDefault();
       queueDir(KEYS[e.code]);
-    } else if ((e.code === "Enter" || e.code === "Space") && state !== "playing") {
+    } else if ((e.code === "Enter" || e.code === "Space") && state !== "playing" && !e.target.closest("button")) {
       e.preventDefault();
       start();
     }
@@ -405,7 +601,6 @@
     btn.addEventListener("pointercancel", release);
   });
 
-  // swipe anywhere on the page (except buttons)
   let touchStart = null;
   document.addEventListener("touchstart", e => {
     if (e.target.closest("button")) return;
@@ -414,7 +609,7 @@
   }, { passive: true });
 
   document.addEventListener("touchmove", e => {
-    if (state === "playing") e.preventDefault(); // stop page bounce while playing
+    if (state === "playing") e.preventDefault();
     if (!touchStart) return;
     const t = e.touches[0];
     const ddx = t.clientX - touchStart.x;
@@ -422,7 +617,7 @@
     if (Math.max(Math.abs(ddx), Math.abs(ddy)) < 24) return;
     if (Math.abs(ddx) > Math.abs(ddy)) queueDir(ddx > 0 ? "right" : "left");
     else queueDir(ddy > 0 ? "down" : "up");
-    touchStart = { x: t.clientX, y: t.clientY }; // allow chained swipes
+    touchStart = { x: t.clientX, y: t.clientY };
   }, { passive: false });
 
   document.addEventListener("touchend", () => { touchStart = null; });
@@ -442,55 +637,55 @@
 
   function win() {
     state = "won";
-    collectedEl.innerHTML = "";
-    collected.forEach((w, i) => {
-      const chip = document.createElement("span");
-      chip.textContent = w;
-      chip.style.animationDelay = (0.3 + i * 0.12) + "s";
-      if (i === collected.length - 1) chip.classList.add("last");
-      collectedEl.appendChild(chip);
-    });
     setTimeout(() => {
+      boxEl.innerHTML = "";
       endScreen.classList.add("visible");
-      for (let i = 0; i < 24; i++) setTimeout(spawnHeart, i * 120);
-    }, 600);
+      caught.forEach((c, i) => {
+        const el = candyEl(c.word, c.color, c.final);
+        el.classList.add("pop");
+        el.style.animationDelay = (0.25 + i * 0.09) + "s";
+        boxEl.appendChild(el);
+        fit(el);
+      });
+    }, 900);
   }
 
   function stepMs() {
-    const t = collected.length / GOAL;
+    const t = caught.length / GOAL;
     return START_STEP_MS - (START_STEP_MS - FINAL_STEP_MS) * t;
   }
 
   function tick(now) {
     if (dirQueue.length) dir = dirQueue.shift();
 
+    const old = snake;
     const head = {
-      x: (snake[0].x + dir.x + COLS) % COLS,
-      y: (snake[0].y + dir.y + ROWS) % ROWS
+      x: (old[0].x + dir.x + COLS) % COLS,
+      y: (old[0].y + dir.y + ROWS) % ROWS
     };
-    snake.unshift(head);
+    const ate = head.x === food.x && head.y === food.y;
+    snake = [head, ...(ate ? old : old.slice(0, -1))];
+    // where each piece was a step ago, for smooth drawing between steps
+    from = snake.map((p, i) => old[i] ? { ...old[i] } : { ...p });
 
-    if (head.x === food.x && head.y === food.y) {
-      collected.push(food.word);
-      burst(food.x, food.y, now);
-      spawnHeart();
+    if (ate) {
+      caught.push(food);
+      rings.push({ x: food.x, y: food.y, color: food.color, born: now });
+      showCaught(food);
       updateProgress();
-      setNote(food.word);
-      if (navigator.vibrate) navigator.vibrate(30);
+      if (navigator.vibrate) navigator.vibrate(25);
 
-      if (collected.length >= GOAL) {
+      if (caught.length >= GOAL) {
         win();
         return;
       }
       food = spawnFood();
-    } else {
-      snake.pop();
     }
   }
 
   function loop(now) {
     requestAnimationFrame(loop);
-    const delta = Math.min(now - lastTime, 250); // don't jump after a hidden tab
+    const delta = Math.min(now - lastTime, 250);
     lastTime = now;
 
     if (state === "playing") {
@@ -504,171 +699,156 @@
     draw(now);
   }
 
-  // ---------- ui helpers ----------
+  // ---------- ui ----------
 
   function updateProgress() {
     [...progressEl.children].forEach((s, i) => {
-      s.classList.toggle("filled", i < collected.length);
+      const got = i < caught.length;
+      s.classList.toggle("got", got);
+      if (got) s.style.setProperty("--c", caught[i].color);
     });
-    progressEl.setAttribute("aria-label", `${collected.length} of ${GOAL} hearts collected`);
+    progressEl.setAttribute("aria-label", `${caught.length} of ${GOAL} hearts caught`);
   }
 
-  function setNote(text, hint = false) {
-    noteEl.textContent = text;
-    noteEl.classList.toggle("hint", hint);
-    noteEl.classList.remove("show");
-    void noteEl.offsetWidth; // restart animation
-    if (!hint) noteEl.classList.add("show");
-  }
-
-  function spawnHeart() {
-    if (reduceMotion) return;
-    const heart = document.createElement("div");
-    heart.className = "heart";
-    heart.textContent = ["💖", "💕", "💗", "💞", "❤️"][Math.floor(Math.random() * 5)];
-    heart.style.left = Math.random() * 95 + "vw";
-    heart.style.fontSize = 16 + Math.random() * 18 + "px";
-    heart.style.animationDuration = 3 + Math.random() * 2 + "s";
-    document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 5200);
-  }
-
-  function burst(gx, gy, now) {
-    const count = reduceMotion ? 0 : 14;
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const speed = 0.04 + Math.random() * 0.05;
-      particles.push({
-        x: gx + 0.5, y: gy + 0.5,
-        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
-        born: now, life: 600 + Math.random() * 300,
-        size: 0.25 + Math.random() * 0.2
-      });
-    }
+  function showCaught(f) {
+    const el = candyEl(f.word, f.color, f.final);
+    el.classList.add("pop");
+    revealEl.replaceChildren(el);
+    fit(el);
   }
 
   // ---------- drawing ----------
 
-  function heartPath(cx, cy, s) {
-    // s = overall width in px
-    const w = s / 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + w * 0.9);
-    ctx.bezierCurveTo(cx - w * 1.2, cy + w * 0.1, cx - w * 0.9, cy - w * 0.9, cx, cy - w * 0.35);
-    ctx.bezierCurveTo(cx + w * 0.9, cy - w * 0.9, cx + w * 1.2, cy + w * 0.1, cx, cy + w * 0.9);
-    ctx.closePath();
+  const easeOutBack = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+
+  function drawHeart(cx, cy, size, color, shadow = true) {
+    const s = size / 100;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.translate(-50, -47);
+    if (shadow) {
+      ctx.save();
+      ctx.translate(0, 8); // ~8% of the heart's size, in heart units
+      ctx.fillStyle = SHADOW;
+      ctx.fill(heartPath);
+      ctx.restore();
+    }
+    ctx.fillStyle = color;
+    ctx.fill(heartPath);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(94, 15, 44, 0.16)";
+    ctx.stroke(heartPath);
+    ctx.restore();
   }
 
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+  function snakePoints(t) {
+    return snake.map((p, i) => {
+      const f = from[i] || p;
+      let dx = p.x - f.x;
+      let dy = p.y - f.y;
+      // crossing an edge: slide out the side instead of across the board
+      if (dx > 1) dx -= COLS;
+      if (dx < -1) dx += COLS;
+      if (dy > 1) dy -= ROWS;
+      if (dy < -1) dy += ROWS;
+      return {
+        x: (f.x + dx * t + 0.5) * cell,
+        y: (f.y + dy * t + 0.5) * cell
+      };
+    });
+  }
+
+  function strokeRuns(runs, width, color, offsetY = 0) {
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    runs.forEach(run => {
+      if (run.length === 1) {
+        ctx.beginPath();
+        ctx.arc(run[0].x, run[0].y + offsetY, width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(run[0].x, run[0].y + offsetY);
+      for (let i = 1; i < run.length; i++) ctx.lineTo(run[i].x, run[i].y + offsetY);
+      ctx.stroke();
+    });
   }
 
   function draw(now) {
+    const w = cell * COLS;
     const h = cell * ROWS;
-    ctx.clearRect(0, 0, size, h);
+    ctx.clearRect(0, 0, w, h);
 
-    // soft dotted grid
-    ctx.fillStyle = "rgba(255, 77, 136, 0.08)";
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        ctx.fillRect(x * cell + cell / 2 - 1, y * cell + cell / 2 - 1, 2, 2);
+    // faint dots, like a sheet of candy wrapper paper
+    ctx.fillStyle = "rgba(142, 27, 69, 0.09)";
+    for (let y = 1; y < ROWS; y++) {
+      for (let x = 1; x < COLS; x++) {
+        ctx.beginPath();
+        ctx.arc(x * cell, y * cell, 1.3, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
     if (!snake) return;
 
-    // food: a pulsing heart
-    const age = now - food.born;
-    const appear = Math.min(1, age / 250);
-    const pulse = 1 + Math.sin(now / 220) * 0.08;
-    const fx = food.x * cell + cell / 2;
-    const fy = food.y * cell + cell / 2;
-    ctx.save();
-    ctx.shadowColor = "#ff4d88";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = "#ff4d88";
-    heartPath(fx, fy, cell * 1.05 * pulse * appear);
+    // the candy heart to catch
+    if (state === "playing" && food) {
+      const age = Math.min(1, (now - food.born) / 320);
+      const grow = reduceMotion ? 1 : easeOutBack(age);
+      const bob = reduceMotion ? 0 : Math.sin(now / 380) * cell * 0.05;
+      drawHeart((food.x + 0.5) * cell, (food.y + 0.5) * cell + bob, cell * 1.18 * grow, food.color);
+    }
+
+    // ribbon snake
+    const t = state === "playing" ? Math.min(1, acc / stepMs()) : 1;
+    const pts = snakePoints(t);
+    const runs = [];
+    let run = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1];
+      const b = pts[i];
+      if (Math.abs(a.x - b.x) > cell * 1.5 || Math.abs(a.y - b.y) > cell * 1.5) {
+        runs.push(run);
+        run = [b];
+      } else {
+        run.push(b);
+      }
+    }
+    runs.push(run);
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const thick = cell * 0.62;
+    strokeRuns(runs, thick, SHADOW, cell * 0.14);
+    strokeRuns(runs, thick, BERRY);
+    strokeRuns(runs, thick * 0.26, "rgba(255, 244, 247, 0.22)");
+
+    // head: a little rounder, with a shine
+    const hp = pts[0];
+    ctx.fillStyle = BERRY;
+    ctx.beginPath();
+    ctx.arc(hp.x, hp.y, cell * 0.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = "rgba(255, 244, 247, 0.55)";
+    ctx.beginPath();
+    ctx.arc(hp.x - cell * 0.12, hp.y - cell * 0.13, cell * 0.09, 0, Math.PI * 2);
+    ctx.fill();
 
-    // snake: gradient from bright head to softer tail
-    const len = snake.length;
-    snake.forEach((p, i) => {
-      const t = len > 1 ? i / (len - 1) : 0;
-      const light = 62 - t * 18;
-      ctx.fillStyle = `hsl(340, 100%, ${light}%)`;
-      ctx.shadowColor = "#ff4d88";
-      ctx.shadowBlur = i === 0 ? 16 : 8;
-      const inset = i === 0 ? 1 : 1.5 + t * 1.5;
-      roundRect(p.x * cell + inset, p.y * cell + inset, cell - inset * 2, cell - inset * 2, cell * 0.3);
-      ctx.fill();
-    });
-    ctx.shadowBlur = 0;
-
-    // eyes on the head, looking where it's going
-    const head = snake[0];
-    const hx = head.x * cell + cell / 2;
-    const hy = head.y * cell + cell / 2;
-    const off = cell * 0.18;
-    const fwd = cell * 0.12;
-    const eyes = [
-      { x: hx + dir.x * fwd - dir.y * off, y: hy + dir.y * fwd + dir.x * off },
-      { x: hx + dir.x * fwd + dir.y * off, y: hy + dir.y * fwd - dir.x * off }
-    ];
-    eyes.forEach(e => {
-      ctx.fillStyle = "white";
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, cell * 0.13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1a0010";
-      ctx.beginPath();
-      ctx.arc(e.x + dir.x * cell * 0.04, e.y + dir.y * cell * 0.04, cell * 0.065, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // little heart burst particles
-    particles = particles.filter(pt => now - pt.born < pt.life);
-    particles.forEach(pt => {
-      const k = (now - pt.born) / pt.life;
-      const elapsed = (now - pt.born) / 16;
-      const px = (pt.x + pt.vx * elapsed) * cell;
-      const py = (pt.y + pt.vy * elapsed - k * 0.6) * cell;
-      ctx.globalAlpha = 1 - k;
-      ctx.fillStyle = "#ffb3cc";
-      heartPath(px, py, pt.size * cell * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-
-    // word label above the heart, kept inside the board
-    if (state === "playing") {
-      const fontPx = Math.max(10, Math.round(cell * 0.7));
-      ctx.font = `600 ${fontPx}px 'Segoe UI', system-ui, sans-serif`;
-      const label = food.word;
-      const tw = ctx.measureText(label).width;
-      const padX = 6;
-      const boxW = tw + padX * 2;
-      const boxH = fontPx + 6;
-      let bx = fx - boxW / 2;
-      bx = Math.max(3, Math.min(size - boxW - 3, bx));
-      let by = food.y * cell - boxH - 3;
-      if (by < 3) by = (food.y + 1) * cell + 3; // flip below when at the top edge
-      ctx.globalAlpha = appear * 0.9;
-      ctx.fillStyle = "rgba(26, 0, 16, 0.85)";
-      roundRect(bx, by, boxW, boxH, boxH / 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 77, 136, 0.5)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = "white";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, bx + padX, by + boxH / 2 + 0.5);
+    // a soft ring where a heart was caught
+    rings = rings.filter(r => now - r.born < 450);
+    if (!reduceMotion) {
+      rings.forEach(r => {
+        const k = (now - r.born) / 450;
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = cell * 0.18 * (1 - k) + 1;
+        ctx.beginPath();
+        ctx.arc((r.x + 0.5) * cell, (r.y + 0.5) * cell, cell * (0.5 + k * 0.9), 0, Math.PI * 2);
+        ctx.stroke();
+      });
       ctx.globalAlpha = 1;
     }
   }
